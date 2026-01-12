@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distributed Cache System - Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>🚀 Cache System</h2>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-section="overview">
+                    <span class="icon">📊</span> Overview
+                </a>
+                <a href="#" class="nav-item" data-section="operations">
+                    <span class="icon">⚡</span> Operations
+                </a>
+                <a href="#" class="nav-item" data-section="nodes">
+                    <span class="icon">🖥️</span> Nodes
+                </a>
+                <a href="#" class="nav-item" data-section="logs">
+                    <span class="icon">📝</span> Activity Logs
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <p>v1.0.0</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <h1>Distributed Cache Dashboard</h1>
+                <div class="header-actions">
+                    <button class="btn-refresh" onclick="refreshData()">🔄 Refresh</button>
+                </div>
+            </header>
+
+            <!-- Overview Section -->
+            <section id="overview" class="content-section active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📈</div>
+                        <div class="stat-info">
+                            <h3>Total Requests</h3>
+                            <p class="stat-value" id="totalRequests">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-info">
+                            <h3>Cache Hits</h3>
+                            <p class="stat-value" id="cacheHits">0</p>
+                            <span class="stat-label" id="hitRate">0%</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">❌</div>
+                        <div class="stat-info">
+                            <h3>Cache Misses</h3>
+                            <p class="stat-value" id="cacheMisses">0</p>
+                            <span class="stat-label" id="missRate">0%</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⏱️</div>
+                        <div class="stat-info">
+                            <h3>Avg Response Time</h3>
+                            <p class="stat-value" id="avgResponseTime">0ms</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>Hit vs Miss Rate</h3>
+                        <canvas id="hitMissChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Performance Over Time</h3>
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Operations Section -->
+            <section id="operations" class="content-section">
+                <div class="operation-panel">
+                    <h2>Cache Operations</h2>
+                    <div class="operation-tabs">
+                        <button class="tab-btn active" data-op="set">SET</button>
+                        <button class="tab-btn" data-op="get">GET</button>
+                        <button class="tab-btn" data-op="delete">DELETE</button>
+                    </div>
+
+                    <!-- SET Operation -->
+                    <div class="operation-form" id="setForm">
+                        <div class="form-group">
+                            <label>Key</label>
+                            <input type="text" id="setKey" placeholder="Enter key (e.g., user:1001)">
+                        </div>
+                        <div class="form-group">
+                            <label>Value</label>
+                            <textarea id="setValue" placeholder="Enter value (JSON or text)"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>TTL (seconds)</label>
+                            <input type="number" id="setTtl" value="3600" placeholder="Time to live">
+                        </div>
+                        <button class="btn-primary" onclick="performSet()">Execute SET</button>
+                    </div>
+
+                    <!-- GET Operation -->
+                    <div class="operation-form hidden" id="getForm">
+                        <div class="form-group">
+                            <label>Key</label>
+                            <input type="text" id="getKey" placeholder="Enter key to retrieve">
+                        </div>
+                        <button class="btn-primary" onclick="performGet()">Execute GET</button>
+                    </div>
+
+                    <!-- DELETE Operation -->
+                    <div class="operation-form hidden" id="deleteForm">
+                        <div class="form-group">
+                            <label>Key</label>
+                            <input type="text" id="deleteKey" placeholder="Enter key to delete">
+                        </div>
+                        <button class="btn-primary btn-danger" onclick="performDelete()">Execute DELETE</button>
+                    </div>
+
+                    <!-- Result Display -->
+                    <div class="result-panel" id="resultPanel">
+                        <h3>Result</h3>
+                        <pre id="resultContent">Execute an operation to see results...</pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Nodes Section -->
+            <section id="nodes" class="content-section">
+                <h2>Distributed Cache Nodes</h2>
+                <div class="nodes-grid" id="nodesGrid">
+                    <!-- Nodes will be loaded here dynamically -->
+                </div>
+            </section>
+
+            <!-- Logs Section -->
+            <section id="logs" class="content-section">
+                <h2>Recent Activity Logs</h2>
+                <div class="table-container">
+                    <table class="activity-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Key</th>
+                                <th>Operation</th>
+                                <th>Hit/Miss</th>
+                                <th>Response Time</th>
+                                <th>Node</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsTableBody">
+                            <tr>
+                                <td colspan="6" class="text-center">Loading logs...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
