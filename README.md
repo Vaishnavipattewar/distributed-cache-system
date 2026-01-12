@@ -58,7 +58,7 @@ Before running the application, ensure you have:
 
 ### 1. Clone/Navigate to Project
 ```bash
-cd C:\Users\hp\Documents\distributed-cache-system
+cd C:\Users\hp\Documents\distraibuted-cache-system
 ```
 
 ### 2. Configure Database
